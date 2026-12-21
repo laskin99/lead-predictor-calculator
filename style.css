@@ -274,4 +274,11 @@ output {
     height: 12px;
     border-radius: 3px;
     margin-right: 4px;
+}.stat-card h2 {
+    padding-right: 48px;
+    overflow-wrap: break-word;
+}
+
+html[lang="bg"] .stat-card h2 {
+    min-height: 40px;
 }
