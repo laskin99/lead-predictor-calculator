@@ -1,3 +1,4 @@
+
 const revenue = document.getElementById("revenue");
 const orderValue = document.getElementById("order-value");
 const leadRate = document.getElementById("lead-rate");
@@ -5,6 +6,100 @@ const prospectRate = document.getElementById("prospect-rate");
 const startDate = document.getElementById("start-date");
 const endDate = document.getElementById("end-date");
 const chart = document.getElementById("chart");
+const language = document.getElementById("language");
+const currency = document.getElementById("currency");
+
+const translations = {
+    en: {
+        language: "Language",
+        currency: "Currency",
+        start: "Campaign Start",
+        end: "Campaign End",
+        revenue: "Total Revenue",
+        order: "Avg. Order Value",
+        forecast: "Campaign Forecast",
+        prospects: "Prospects",
+        leads: "Leads",
+        customers: "Customers",
+        leadRate: "Lead Response Rate",
+        prospectRate: "Prospect Response Rate",
+        month: "Month",
+        invalid: "Please enter valid values.",
+        dateError: "Please select valid campaign dates.",
+        limit: "Please select a campaign of up to 60 months.",
+        usd: "US Dollar ($)",
+        eur: "Euro (€)",
+        gbp: "British Pound (£)"
+    },
+    bg: {
+        language: "Език",
+        currency: "Валута",
+        start: "Начало на кампанията",
+        end: "Край на кампанията",
+        revenue: "Общ оборот",
+        order: "Средна стойност на поръчката",
+        forecast: "Прогноза на кампанията",
+        prospects: "Контакти",
+        leads: "Потенциални клиенти",
+        customers: "Клиенти",
+        leadRate: "Процент на отговорите от потенциални клиенти",
+        prospectRate: "Процент на отговорите от контакти",
+        month: "Месец",
+        invalid: "Моля, въведете валидни стойности.",
+        dateError: "Моля, изберете валидни дати.",
+        limit: "Изберете кампания до 60 месеца.",
+        usd: "Щатски долар ($)",
+        eur: "Евро (€)",
+        gbp: "Британска лира (£)"
+    }
+};
+
+function getText() {
+    return translations[language.value];
+}
+
+function setLabel(id, text) {
+    document.querySelector(`label[for="${id}"]`).textContent = text;
+}
+
+function updateLanguage() {
+    const t = getText();
+
+    document.documentElement.lang = language.value;
+
+    setLabel("language", t.language);
+    setLabel("currency", t.currency);
+    setLabel("start-date", t.start);
+    setLabel("end-date", t.end);
+    setLabel("lead-rate", t.leadRate);
+    setLabel("prospect-rate", t.prospectRate);
+
+    document.querySelector(".chart-container h2").textContent = t.forecast;
+    document.querySelector(".prospects h2").textContent = t.prospects;
+    document.querySelector(".leads h2").textContent = t.leads;
+    document.querySelector(".customers h2").textContent = t.customers;
+
+    currency.options[0].textContent = t.usd;
+    currency.options[1].textContent = t.eur;
+    currency.options[2].textContent = t.gbp;
+
+    updateCurrency();
+    calculate();
+}
+
+function updateCurrency() {
+    const symbols = {
+        USD: "$",
+        EUR: "€",
+        GBP: "£"
+    };
+
+    const symbol = symbols[currency.value];
+    const t = getText();
+
+    setLabel("revenue", t.revenue + " (" + symbol + ")");
+    setLabel("order-value", t.order + " (" + symbol + ")");
+}
 
 function calculate() {
     const total = Number(revenue.value);
@@ -25,7 +120,7 @@ function calculate() {
         updateCard("leads", "—", 0);
         updateCard("prospects", "—", 0);
 
-        chart.textContent = "Please enter valid values.";
+        chart.textContent = getText().invalid;
         return;
     }
 
@@ -58,11 +153,12 @@ function updateCard(name, amount, percentage) {
 function drawChart(prospects, leads, customers) {
     const start = new Date(startDate.value);
     const end = new Date(endDate.value);
+    const t = getText();
 
     chart.innerHTML = "";
 
     if (!startDate.value || !endDate.value || end < start) {
-        chart.textContent = "Please select valid campaign dates.";
+        chart.textContent = t.dateError;
         return;
     }
 
@@ -70,7 +166,7 @@ function drawChart(prospects, leads, customers) {
     const months = Math.max(1, Math.ceil(days / 30));
 
     if (months > 60) {
-        chart.textContent = "Please select a campaign of up to 60 months.";
+        chart.textContent = t.limit;
         return;
     }
 
@@ -83,9 +179,9 @@ function drawChart(prospects, leads, customers) {
 
         chart.innerHTML += `
             <div class="chart-row"
-                title="Month ${month} | Prospects: ${p} | Leads: ${l} | Customers: ${c}">
+                title="${t.month} ${month} | ${t.prospects}: ${p} | ${t.leads}: ${l} | ${t.customers}: ${c}">
 
-                <span class="month-label">Month ${month}</span>
+                <span class="month-label">${t.month} ${month}</span>
 
                 <div class="chart-track">
                     <div class="chart-bar prospects-bar"
@@ -112,9 +208,9 @@ function drawChart(prospects, leads, customers) {
 
     chart.innerHTML += `
         <div class="chart-legend">
-            <span><i class="prospects-bar"></i> Prospects</span>
-            <span><i class="leads-bar"></i> Leads</span>
-            <span><i class="customers-bar"></i> Customers</span>
+            <span><i class="prospects-bar"></i> ${t.prospects}</span>
+            <span><i class="leads-bar"></i> ${t.leads}</span>
+            <span><i class="customers-bar"></i> ${t.customers}</span>
         </div>
     `;
 }
@@ -125,5 +221,7 @@ leadRate.addEventListener("input", calculate);
 prospectRate.addEventListener("input", calculate);
 startDate.addEventListener("change", calculate);
 endDate.addEventListener("change", calculate);
+language.addEventListener("change", updateLanguage);
+currency.addEventListener("change", updateCurrency);
 
-calculate();
+updateLanguage();
