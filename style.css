@@ -281,4 +281,14 @@ output {
 
 html[lang="bg"] .stat-card h2 {
     min-height: 40px;
+}.prospects-bar {
+    background-color: #3b82f6;
+}
+
+.leads-bar {
+    background-color: #14b8a6;
+}
+
+.customers-bar {
+    background-color: #a7f3d0;
 }
